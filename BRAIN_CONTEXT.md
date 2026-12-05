@@ -45,3 +45,10 @@
 * `core/gaudi_coprocessor.py` — побитовая Python-проекция 64-байтного L1-регистра `gaudi_state`.
 * `scripts/euler_bridge.py` — живой мост (`LIVE_OS_LINKED`), синхронизирующий такты и модули `Euler-Kernel-OS` с ядром `GAUDI` и реестром Клейна.
 * `db/schema.sql` + `db/babylon.db` (в `.gitignore`) — таблицы `hierarchy_nodes`, `klein_nodes`, `quorum_acts`, `fibonacci_distributions`, `gaudi_states`, `gaudi_specs`, `euler_kernel_links`, `ecosystem_repos`.
+
+---
+
+## 4. Закрытый контур безопасности (`ma555ter/Centurion`, Private)
+* **Локальный путь:** `/Users/sergeyloginov/Centurion` (структурно симметричен `Babylon`: `Makefile`, `db/centurion.db`, `core/`, `scripts/server.py`, `index.html`, порт `8081`).
+* **Вычислительное ядро:** работает на 64-байтном L1-регистре `GAUDI` (`gaudi_op_i`, `step_m504`, `OMEGA_FLAG`) с 64-байтным мастер-ключом в изолированном `vault/gaudi_master.key` (исключён из Git).
+* **Функции:** аудит базы `babylon.db`, 64-битный контроль целостности исходных файлов (FIM) и 125-узловая матрица безопасности Клейна.

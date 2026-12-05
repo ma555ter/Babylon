@@ -84,6 +84,27 @@ class BabylonHandler(SimpleHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+def ensure_db():
+    os.makedirs('db', exist_ok=True)
+    conn = sqlite3.connect(DB_PATH)
+    with open('db/schema.sql', 'r', encoding='utf-8') as sf:
+        conn.executescript(sf.read())
+    cur = conn.cursor()
+    if cur.execute("SELECT COUNT(*) FROM hierarchy_nodes").fetchone()[0] == 0:
+        cur.executemany("INSERT INTO hierarchy_nodes VALUES (NULL, ?, ?, ?, ?)", [
+            ('ROOT_504', None, 504, '3 x 168t • Global Plan B'),
+            ('N168_A', 'ROOT_504', 168, '[H24: 7x24] ⊗ [H21: 8x21]'),
+            ('N168_B', 'ROOT_504', 168, '[H24: 7x24] ⊗ [H21: 8x21]'),
+            ('N168_C', 'ROOT_504', 168, '[H24: 7x24] ⊗ [H21: 8x21]')
+        ])
+    if cur.execute("SELECT COUNT(*) FROM klein_nodes").fetchone()[0] == 0:
+        cur.executemany("INSERT INTO klein_nodes (x,y,z,is_mobius_twist) VALUES (?,?,?,?)",
+                        [(x, y, z, 1 if z in (1, 3) else 0) for x in range(5) for y in range(5) for z in range(5)])
+    conn.commit()
+    conn.close()
+
 if __name__ == '__main__':
-    print("Babylon !i GAUDI + Euler-OS Server запущен: http://localhost:8080")
-    HTTPServer(('127.0.0.1', 8080), BabylonHandler).serve_forever()
+    ensure_db()
+    port = int(os.environ.get('PORT', 8080))
+    print(f"Babylon !i GAUDI + Euler-OS Server запущен на порту {port}")
+    HTTPServer(('0.0.0.0', port), BabylonHandler).serve_forever()

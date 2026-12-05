@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Babylon — Governance & Fractal Klein Dashboard</title>
+<style>
+  :root { --bg: #0b0f17; --card: #131a26; --border: #263245; --accent: #38bdf8; --gold: #f59e0b; --green: #10b981; --red: #ef4444; --text: #e2e8f0; --muted: #94a3b8; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); margin: 0; padding: 24px; }
+  h1, h2, h3 { margin: 0 0 12px; }
+  .header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border); padding-bottom: 16px; margin-bottom: 24px; }
+  .badge { background: rgba(56,189,248,0.15); color: var(--accent); padding: 4px 10px; border-radius: 6px; font-size: 0.85em; font-weight: 600; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(360px, 1fr)); gap: 20px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; }
+  .row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(255,255,255,0.05); }
+  select, input[type="number"] { background: #0b0f17; color: var(--text); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; font-size: 0.95em; }
+  button { background: var(--accent); color: #0b0f17; border: none; border-radius: 6px; padding: 10px 16px; font-weight: 700; cursor: pointer; margin-top: 12px; width: 100%; }
+  button:hover { opacity: 0.9; }
+  .status-box { margin-top: 14px; padding: 12px; border-radius: 8px; background: #0b0f17; border-left: 4px solid var(--accent); font-family: monospace; font-size: 0.9em; }
+  .fib-bar { display: flex; height: 28px; border-radius: 6px; overflow: hidden; margin: 10px 0; font-size: 0.75em; font-weight: bold; }
+  .fib-seg { display: flex; align-items: center; justify-content: center; color: #0b0f17; }
+  .klein-layers { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 10px; }
+  .layer-box { background: #0b0f17; padding: 6px; border-radius: 6px; border: 1px solid var(--border); text-align: center; font-size: 0.75em; }
+  .mini-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 2px; margin-top: 4px; }
+  .cell { aspect-ratio: 1; background: #1e293b; border-radius: 2px; }
+  .cell.active { background: var(--gold); box-shadow: 0 0 6px var(--gold); }
+  .tier-tree { font-family: monospace; font-size: 0.85em; background: #0b0f17; padding: 12px; border-radius: 8px; line-height: 1.5; color: var(--muted); }
+  .tier-tree b { color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div>
+    <h1>Babylon — Фрактальный контур управления</h1>
+    <span style="color: var(--muted)">Иерархия 504 → 3 × 168 → (24 ⊗ 21) • Кворум 33 + 33 + 33 + 1 (Plan B)</span>
+  </div>
+  <span class="badge">Euler-Kernel-OS • Lean 4 Verified</span>
+</div>
+
+<div class="grid">
+  <!-- 1. Голосование триады и фича Plan B -->
+  <div class="card">
+    <h2>1. Кворум триады и арбитр Plan B</h2>
+    <div class="row"><span><b>Owner A</b> (33% • 166 тактов)</span>
+      <select id="vA"><option value="1">ЗА (+33%)</option><option value="-1">ПРОТИВ</option><option value="0">ВОЗДЕРЖАЛСЯ</option></select>
+    </div>
+    <div class="row"><span><b>Owner B</b> (33% • 166 тактов)</span>
+      <select id="vB"><option value="-1">ПРОТИВ</option><option value="1">ЗА (+33%)</option><option value="0">ВОЗДЕРЖАЛСЯ</option></select>
+    </div>
+    <div class="row"><span><b>Owner C</b> (33% • 166 тактов)</span>
+      <select id="vC"><option value="0">ВОЗДЕРЖАЛСЯ</option><option value="1">ЗА (+33%)</option><option value="-1">ПРОТИВ</option></select>
+    </div>
+    <div class="row"><span style="color: var(--gold)"><b>Plan B</b> (1% • 6 тактов • Золотой голос)</span>
+      <select id="vP"><option value="1">ЗА (+1% Арбитраж)</option><option value="-1">ПРОТИВ (+1%)</option><option value="0">ЭСКАЛАЦИЯ В 504</option></select>
+    </div>
+    <div class="row">
+      <label><input type="checkbox" id="vetoMode"> Режим стратегического вето (порог ≥ 67%)</label>
+    </div>
+    <button onclick="runVote()">Провести голосование и записать в Клейн</button>
+    <div class="status-box" id="voteOut">Нажмите кнопку для моделирования кворума...</div>
+  </div>
+
+  <!-- 2. Дивиденды и замкнутая ячейка Фибоначчи -->
+  <div class="card">
+    <h2>2. Дивиденды и масштаб Фибоначчи (F₈ = 21)</h2>
+    <div class="row">
+      <span>Чистая прибыль цикла (у.е.):</span>
+      <input type="number" id="profitIn" value="2700050" step="1000">
+    </div>
+    <button onclick="calcFinance()">Рассчитать распределение и фрактал</button>
+    <div class="status-box" id="divOut"></div>
+    <h3 style="margin-top:14px; font-size:0.95em;">Погружение замкнутой ячейки F₈=21 (13 → 8 → 5 → 3 → 2):</h3>
+    <div class="fib-bar" id="fibBar"></div>
+  </div>
+
+  <!-- 3. Иерархия 504 -> 168 -> 24/21 и 3D-реестр Клейна -->
+  <div class="card">
+    <h2>3. Иерархия 504 → 3×168 → (24/21) и Реестр Клейна</h2>
+    <div class="tier-tree">
+      <b>ROOT_504</b> (504t = 3 × 168t • Глобальный Plan B)<br>
+      ├── <b>N168_A</b> (168t) ── [H24: 7×24] ⊗ [H21: 8×21 (Fib 13+8)]<br>
+      ├── <b>N168_B</b> (168t) ── [H24: 7×24] ⊗ [H21: 8×21 (Fib 13+8)]<br>
+      └── <b>N168_C</b> (168t) ── [H24: 7×24] ⊗ [H21: 8×21 (Fib 13+8)]
+    </div>
+    <h3 style="margin-top:14px; font-size:0.95em;">Бутылка Клейна 5×5×5 (125 узлов • перекрут Мёбиуса z=1,3):</h3>
+    <div class="klein-layers" id="kleinGrid"></div>
+    <div style="font-size:0.8em; color:var(--muted); margin-top:8px;" id="kleinLog">Записано актов: 0</div>
+  </div>
+</div>
+
+<script>
+const usedNodes = new Set();
+let seq = 0;
+
+function initKlein() {
+  const container = document.getElementById("kleinGrid");
+  container.innerHTML = "";
+  for (let z = 0; z < 5; z++) {
+    const box = document.createElement("div");
+    box.className = "layer-box";
+    box.innerHTML = `<div>Z=${z}${z%2===1 ? " ⇄" : ""}</div><div class="mini-grid" id="z_${z}"></div>`;
+    container.appendChild(box);
+    const mg = box.querySelector(".mini-grid");
+    for (let i = 0; i < 25; i++) {
+      const c = document.createElement("div");
+      c.className = "cell";
+      c.id = `cell_${z * 25 + i}`;
+      mg.appendChild(c);
+    }
+  }
+}
+
+function commitKlein(tag) {
+  seq++;
+  let hash = 0;
+  const str = tag + "_" + seq + "_" + Date.now();
+  for (let i = 0; i < str.length; i++) hash = ((hash << 5) - hash + str.charCodeAt(i)) | 0;
+  let idx = Math.abs(hash) % 125;
+  while (usedNodes.has(idx) && usedNodes.size < 125) idx = (idx + 1) % 125;
+  usedNodes.add(idx);
+  const z = Math.floor(idx / 25), rem = idx % 25, y = Math.floor(rem / 5);
+  let x = rem % 5;
+  if (z % 2 === 1) x = 4 - x; // Перекрут Мёбиуса
+  const el = document.getElementById(`cell_${idx}`);
+  if (el) el.classList.add("active");
+  document.getElementById("kleinLog").innerText = `Актов в реестре: ${seq} | Последний: узел #${idx} (${x},${y},${z})`;
+  return { idx, coords: `(${x},${y},${z})` };
+}
+
+function runVote() {
+  const vA = +document.getElementById("vA").value;
+  const vB = +document.getElementById("vB").value;
+  const vC = +document.getElementById("vC").value;
+  const vP = +document.getElementById("vP").value;
+  const veto = document.getElementById("vetoMode").checked;
+
+  const majYes = (vA===1?33:0) + (vB===1?33:0) + (vC===1?33:0);
+  const majNo  = (vA===-1?33:0) + (vB===-1?33:0) + (vC===-1?33:0);
+  let status = "", yes = majYes, color = "var(--accent)";
+
+  if (veto) {
+    if (majNo > 0) { status = "BLOCKED_BY_STRATEGIC_VETO (< 67%)"; color = "var(--red)"; }
+    else if (majYes === 99) { status = "PASSED_UNANIMOUS_99 (≥ 67%)"; color = "var(--green)"; }
+    else { status = "INSUFFICIENT_STRATEGIC_QUORUM"; color = "var(--gold)"; }
+  } else if (majYes >= 66) {
+    yes += (vP===1?1:0); status = "PASSED_MAJORITY_66"; color = "var(--green)";
+  } else if (majNo >= 66) {
+    status = "REJECTED_MAJORITY_66"; color = "var(--red)";
+  } else if (majYes === 33 && majNo === 33) {
+    if (vP === 1) { yes = 34; status = "PASSED_BY_PLAN_B (34% vs 33%)"; color = "var(--gold)"; }
+    else if (vP === -1) { status = "REJECTED_BY_PLAN_B (33% vs 34%)"; color = "var(--red)"; }
+    else { status = "DEADLOCK_33_VS_33 -> ESCALATED_TO_504"; color = "var(--gold)"; }
+  } else {
+    status = "NO_QUORUM"; color = "var(--muted)";
+  }
+
+  const k = commitKlein(status);
+  const box = document.getElementById("voteOut");
+  box.style.borderLeftColor = color;
+  box.innerHTML = `Статус: <b style="color:${color}">${status}</b><br>Голоса ЗА: ${yes}% | Узел Клейна: #${k.idx} ${k.coords}`;
+}
+
+function calcFinance() {
+  const p = Math.max(0, Math.floor(+document.getElementById("profitIn").value || 0));
+  const own = Math.floor((p * 33) / 100);
+  const pbBase = Math.floor((p * 1) / 100);
+  const rem = p - (3 * own + pbBase);
+  const pbTotal = pbBase + rem;
+
+  const k = commitKlein("DIV_" + p);
+  document.getElementById("divOut").innerHTML =
+    `Owner A/B/C: <b>${own.toLocaleString()}</b> × 3<br>` +
+    `Резерв Plan B (1% + ост. ${rem}): <b style="color:var(--gold)">${pbTotal.toLocaleString()}</b><br>` +
+    `Запись Клейна: узел #${k.idx} ${k.coords}`;
+
+  // Визуализация масштаба Фибоначчи F8 = 21 -> 13 + 8
+  const f13 = Math.floor((p * 13) / 21);
+  const f8 = p - f13;
+  document.getElementById("fibBar").innerHTML =
+    `<div class="fib-seg" style="width:61.9%; background:#38bdf8;">F₇ (13/21): ${f13.toLocaleString()}</div>` +
+    `<div class="fib-seg" style="width:38.1%; background:#f59e0b;">F₆ (8/21): ${f8.toLocaleString()}</div>`;
+}
+
+initKlein();
+runVote();
+calcFinance();
+</script>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Babylon !i GAUDI</title>
+<style>
+  body { background: #0d1117; color: #c9d1d9; font-family: -apple-system, monospace; margin: 20px; }
+  h1, h2 { color: #f0f6fc; border-bottom: 1px solid #30363d; padding-bottom: 4px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 12px; }
+  select, input, button { background: #21262d; color: #f0f6fc; border: 1px solid #30363d; padding: 8px; border-radius: 4px; width: 100%; box-sizing: border-box; margin-top: 6px; }
+  button { background: #238636; border-color: #2ea043; font-weight: bold; cursor: pointer; margin-top: 10px; }
+  .klein { display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; margin-top: 10px; }
+  .cell { aspect-ratio: 1; background: #21262d; font-size: 9px; display: flex; align-items: center; justify-content: center; }
+  .twist { border: 1px solid #8957e5; }
+  .active { background: #2ea043; color: #fff; font-weight: bold; }
+  .log { background: #161b22; padding: 10px; border-left: 3px solid #8957e5; margin-top: 10px; font-size: 13px; word-break: break-all; }
+</style>
+</head>
+<body>
+  <h1>Babylon !i GAUDI — Фрактальный контур управления</h1>
+  <div>M₅₀₄ = 504 → 3 × 168 → (24 ⊗ 21) • Кворум 33+33+33+1</div>
+
+  <h2>1. Кворум триады и процессор GAUDI (!i)</h2>
+  <div class="grid">
+    <div class="card"><b>Owner A (33%)</b><select id="oa"><option value="FOR">ЗА (+33%)</option><option value="AGAINST">ПРОТИВ</option><option value="ABSTAIN">ВОЗДЕРЖАЛСЯ</option></select></div>
+    <div class="card"><b>Owner B (33%)</b><select id="ob"><option value="FOR">ЗА (+33%)</option><option value="AGAINST" selected>ПРОТИВ</option><option value="ABSTAIN">ВОЗДЕРЖАЛСЯ</option></select></div>
+    <div class="card"><b>Owner C (33%)</b><select id="oc"><option value="FOR">ЗА (+33%)</option><option value="AGAINST">ПРОТИВ</option><option value="ABSTAIN" selected>ВОЗДЕРЖАЛСЯ</option></select></div>
+    <div class="card"><b>Plan B (1%)</b><select id="pb"><option value="FOR">ЗА (+1%)</option><option value="AGAINST">ПРОТИВ</option><option value="ESCALATE_504">В 504</option></select></div>
+  </div>
+  <button onclick="sendVote()">Выполнить такт GAUDI и записать в Клейн</button>
+  <div id="voteRes" class="log">Ожидание такта...</div>
+
+  <h2>2. Дивиденды Фибоначчи (F₈ = 21)</h2>
+  <div class="card">
+    <input type="number" id="profit" value="2700050">
+    <button onclick="calcFib()">Рассчитать (13 → 8 → 5 → 3 → 2)</button>
+    <div id="fibRes" class="log">Готов к расчёту...</div>
+  </div>
+
+  <h2>3. Бутылка Клейна 5×5×5 (125 узлов • z=1,3 Мёбиус)</h2>
+  <div>Записано актов в SQLite: <b id="actCount">0</b></div>
+  <div id="kleinMatrix" class="klein"></div>
+
+<script>
+async function loadState() {
+  const d = await (await fetch('/api/state')).json();
+  document.getElementById('actCount').innerText = d.total_acts;
+  if (d.last_gaudi) {
+    const g = d.last_gaudi;
+    document.getElementById('voteRes').innerText = `Такт M504 #${g.macro_tick} (N168_${['A','B','C'][g.sector_168]}) | Фазы 24:21 = ${g.phase_24}:${g.phase_21} | Инвариант !i: ${g.invariant_hex}`;
+  }
+  const grid = document.getElementById('kleinMatrix');
+  grid.innerHTML = '';
+  d.nodes.forEach(n => {
+    const c = document.createElement('div');
+    c.className = 'cell' + (n.is_mobius_twist ? ' twist' : '') + (n.acts_count > 0 ? ' active' : '');
+    c.title = `(${n.x},${n.y},${n.z}) Актов: ${n.acts_count} Hash: ${n.last_act_hash || '-'}`;
+    c.innerText = n.acts_count || '';
+    grid.appendChild(c);
+  });
+}
+async function sendVote() {
+  const payload = { owner_a: oa.value, owner_b: ob.value, owner_c: oc.value, plan_b: pb.value };
+  const r = await (await fetch('/api/vote', { method: 'POST', body: JSON.stringify(payload) })).json();
+  const g = r.gaudi;
+  voteRes.innerText = `Такт #${r.tick} | Вес: ${r.weight}% (${r.decision}) | Фазы 24:21=${g.phase_24}:${g.phase_21} | Инвариант: ${g.invariant_hex} | Узел #${r.klein_id}`;
+  loadState();
+}
+async function calcFib() {
+  const r = await (await fetch('/api/distribute', { method: 'POST', body: JSON.stringify({ net_profit: profit.value }) })).json();
+  fibRes.innerText = `База ${r.net_profit}: 13 → ${r.f_13} | 8 → ${r.f_8} | 5 → ${r.f_5} | 3 → ${r.f_3} | 2 → ${r.f_2}`;
+}
+loadState();
+</script>
+</body>
+</html>

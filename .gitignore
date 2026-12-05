@@ -1,0 +1,6 @@
+*.db
+*.sqlite3
+*.log
+.DS_Store
+__pycache__/
+scripts/push_github.py

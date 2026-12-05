@@ -4,8 +4,8 @@
 
 ### Архитектурная вертикаль репозиториев
 
-* **L0 • Формальный базис и алгебра:** [`Euler-Kernel-Lean4`](https://github.com) (Lean 4) • [`OctoVec`](https://github.com) (Fano-Octonion AVX2) • [`FractalKlein`](https://github.com)
-* **L1 • Вычислительное и системное ядро:** [`Euler-Kernel`](https://github.com) • [`Euler-Kernel-OS`](https://github.com) • [`Da-Vinchi-Gaudi`](https://github.com) (GAUDI x86-64 Processor)
-* **L2 • Физика и полевые модели:** [`Quantum-Field`](https://github.com) • [`Info-Field`](https://github.com) • [`Gaudi-Vortex-Thermodynamics`](https://github.com) • [`Mechanics`](https://github.com) • [`mc2-hv`](https://github.com)
-* **L3 • Информация, космология и антропология:** [`Goryunov-Hawking-Universe`](https://github.com) • [`Information-i-Gravitation`](https://github.com) • [`Homo-Sapiens`](https://github.com) • [`Information`](https://github.com) • [`juvenile-sense`](https://github.com)
-* **L4 • Управление и топологическая память:** [`Babylon`](https://github.com) (Governance, Klein 5×5×5 Registry & SQLite)
+* **L0 • Формальный базис и алгебра:** [`Euler-Kernel-Lean4`](https://github.com/ma555ter/Euler-Kernel-Lean4) (Lean 4) • [`OctoVec`](https://github.com/ma555ter/OctoVec) (Fano-Octonion AVX2) • [`FractalKlein`](https://github.com/ma555ter/FractalKlein)
+* **L1 • Вычислительное и системное ядро:** [`Euler-Kernel`](https://github.com/ma555ter/Euler-Kernel) • [`Euler-Kernel-OS`](https://github.com/ma555ter/Euler-Kernel-OS) • [`Da-Vinchi-Gaudi`](https://github.com/ma555ter/Da-Vinchi-Gaudi) (GAUDI x86-64 Processor)
+* **L2 • Физика и полевые модели:** [`Quantum-Field`](https://github.com/ma555ter/Quantum-Field) • [`Info-Field`](https://github.com/ma555ter/Info-Field) • [`Gaudi-Vortex-Thermodynamics`](https://github.com/ma555ter/Gaudi-Vortex-Thermodynamics) • [`Mechanics`](https://github.com/ma555ter/Mechanics) • [`mc2-hv`](https://github.com/ma555ter/mc2-hv)
+* **L3 • Информация, космология и антропология:** [`Goryunov-Hawking-Universe`](https://github.com/ma555ter/Goryunov-Hawking-Universe) • [`Information-i-Gravitation`](https://github.com/ma555ter/Information-i-Gravitation) • [`Homo-Sapiens`](https://github.com/ma555ter/Homo-Sapiens) (`in !i yan`) • [`Information`](https://github.com/ma555ter/Information) • [`juvenile-sense`](https://github.com/ma555ter/juvenile-sense)
+* **L4 • Управление и топологическая память:** [`Babylon`](https://github.com/ma555ter/Babylon) (Governance, Klein 5×5×5 Registry & SQLite)

@@ -84,3 +84,12 @@ CREATE TABLE IF NOT EXISTS gaudi_specs (
     key TEXT PRIMARY KEY,
     value_json TEXT
 );
+
+CREATE TABLE IF NOT EXISTS euler_kernel_links (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    macro_tick INTEGER NOT NULL,
+    active_modules TEXT NOT NULL,
+    invariant_hex TEXT NOT NULL,
+    klein_node_id INTEGER,
+    synced_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);

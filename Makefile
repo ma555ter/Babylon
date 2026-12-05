@@ -51,11 +51,8 @@ src:
 		$(PYTHON) -m py_compile src/*.py && echo "[SRC] Синтаксис src/*.py проверен"; \
 	fi
 
-euler-app:
-	@if [ -d "my-euler-app" ]; then \
-		echo "[EULER-APP] Директория my-euler-app/ обнаружена и подключена"; \
-		ls -la my-euler-app | head -n 6; \
-	fi
+euler-app: db
+	@$(PYTHON) scripts/euler_bridge.py
 
 test: gaudi gears src lean euler-app
 	@echo "=== Все контуры Babylon !i GAUDI успешно согласованы ==="

@@ -2,6 +2,7 @@ import sys, os, json, sqlite3
 sys.path.insert(0, os.path.abspath('.'))
 from http.server import HTTPServer, SimpleHTTPRequestHandler
 from core.gaudi_coprocessor import GaudiProcessor
+from scripts.euler_bridge import sync_euler_to_babylon
 
 DB_PATH = 'db/babylon.db'
 
@@ -11,17 +12,27 @@ class BabylonHandler(SimpleHTTPRequestHandler):
             conn = sqlite3.connect(DB_PATH)
             conn.row_factory = sqlite3.Row
             cur = conn.cursor()
-            total_acts = cur.execute("SELECT COUNT(*) FROM quorum_acts").fetchone()[0]
+            q_acts = cur.execute("SELECT COUNT(*) FROM quorum_acts").fetchone()[0]
+            e_acts = cur.execute("SELECT COUNT(*) FROM euler_kernel_links").fetchone()[0]
             nodes = [dict(r) for r in cur.execute("SELECT id, x, y, z, is_mobius_twist, acts_count, last_act_hash FROM klein_nodes ORDER BY id")]
             last_gaudi = cur.execute("SELECT * FROM gaudi_states ORDER BY id DESC LIMIT 1").fetchone()
+            last_euler = cur.execute("SELECT * FROM euler_kernel_links ORDER BY id DESC LIMIT 1").fetchone()
             conn.close()
-            self.send_json({'total_acts': total_acts, 'nodes': nodes, 'last_gaudi': dict(last_gaudi) if last_gaudi else None})
+            self.send_json({
+                'total_acts': q_acts + e_acts,
+                'quorum_acts': q_acts,
+                'euler_acts': e_acts,
+                'nodes': nodes,
+                'last_gaudi': dict(last_gaudi) if last_gaudi else None,
+                'last_euler': dict(last_euler) if last_euler else None
+            })
         else:
             super().do_GET()
 
     def do_POST(self):
         length = int(self.headers.get('Content-Length', 0))
-        data = json.loads(self.rfile.read(length).decode('utf-8'))
+        raw = self.rfile.read(length).decode('utf-8') if length > 0 else '{}'
+        data = json.loads(raw)
         conn = sqlite3.connect(DB_PATH)
         cur = conn.cursor()
 
@@ -45,6 +56,15 @@ class BabylonHandler(SimpleHTTPRequestHandler):
             conn.close()
             self.send_json({'status': 'ok', 'tick': tick, 'weight': w, 'decision': decision, 'klein_id': klein_id, 'gaudi': g})
 
+        elif self.path == '/api/euler':
+            conn.close()
+            sync_euler_to_babylon()
+            conn = sqlite3.connect(DB_PATH)
+            conn.row_factory = sqlite3.Row
+            last_e = dict(conn.execute("SELECT * FROM euler_kernel_links ORDER BY id DESC LIMIT 1").fetchone())
+            conn.close()
+            self.send_json({'status': 'ok', 'euler': last_e})
+
         elif self.path == '/api/distribute':
             profit = float(data.get('net_profit', 2700050))
             u = profit / 21.0
@@ -65,5 +85,5 @@ class BabylonHandler(SimpleHTTPRequestHandler):
         self.wfile.write(body)
 
 if __name__ == '__main__':
-    print("Babylon !i GAUDI Server запущен: http://localhost:8080")
+    print("Babylon !i GAUDI + Euler-OS Server запущен: http://localhost:8080")
     HTTPServer(('127.0.0.1', 8080), BabylonHandler).serve_forever()

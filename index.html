@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="UTF-8">
-<title>Babylon !i GAUDI</title>
+<title>Babylon !i GAUDI + Euler-OS</title>
 <style>
   body { background: #0d1117; color: #c9d1d9; font-family: -apple-system, monospace; margin: 20px; }
   h1, h2 { color: #f0f6fc; border-bottom: 1px solid #30363d; padding-bottom: 4px; }
@@ -10,16 +10,18 @@
   .card { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 12px; }
   select, input, button { background: #21262d; color: #f0f6fc; border: 1px solid #30363d; padding: 8px; border-radius: 4px; width: 100%; box-sizing: border-box; margin-top: 6px; }
   button { background: #238636; border-color: #2ea043; font-weight: bold; cursor: pointer; margin-top: 10px; }
+  button.euler { background: #1f6feb; border-color: #388bfd; }
   .klein { display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; margin-top: 10px; }
   .cell { aspect-ratio: 1; background: #21262d; font-size: 9px; display: flex; align-items: center; justify-content: center; }
   .twist { border: 1px solid #8957e5; }
   .active { background: #2ea043; color: #fff; font-weight: bold; }
   .log { background: #161b22; padding: 10px; border-left: 3px solid #8957e5; margin-top: 10px; font-size: 13px; word-break: break-all; }
+  .log.euler-log { border-left-color: #388bfd; }
 </style>
 </head>
 <body>
   <h1>Babylon !i GAUDI — Фрактальный контур управления</h1>
-  <div>M₅₀₄ = 504 → 3 × 168 → (24 ⊗ 21) • Кворум 33+33+33+1</div>
+  <div>M₅₀₄ = 504 → 3 × 168 → (24 ⊗ 21) • Кворум 33+33+33+1 • Euler-Kernel-OS Linked</div>
 
   <h2>1. Кворум триады и процессор GAUDI (!i)</h2>
   <div class="grid">
@@ -31,24 +33,36 @@
   <button onclick="sendVote()">Выполнить такт GAUDI и записать в Клейн</button>
   <div id="voteRes" class="log">Ожидание такта...</div>
 
-  <h2>2. Дивиденды Фибоначчи (F₈ = 21)</h2>
+  <h2>2. Мост операционного ядра Euler-Kernel-OS</h2>
+  <div class="card">
+    <button class="euler" onclick="syncEuler()">Синхронизировать такт Euler-Kernel-OS → GAUDI → Клейн</button>
+    <div id="eulerRes" class="log euler-log">Ожидание синхронизации с Euler-Kernel-OS...</div>
+  </div>
+
+  <h2>3. Дивиденды Фибоначчи (F₈ = 21)</h2>
   <div class="card">
     <input type="number" id="profit" value="2700050">
     <button onclick="calcFib()">Рассчитать (13 → 8 → 5 → 3 → 2)</button>
     <div id="fibRes" class="log">Готов к расчёту...</div>
   </div>
 
-  <h2>3. Бутылка Клейна 5×5×5 (125 узлов • z=1,3 Мёбиус)</h2>
-  <div>Записано актов в SQLite: <b id="actCount">0</b></div>
+  <h2>4. Бутылка Клейна 5×5×5 (125 узлов • z=1,3 Мёбиус)</h2>
+  <div>Всего актов в SQLite: <b id="actCount">0</b> (Кворум: <span id="qCount">0</span> | Euler-OS: <span id="eCount">0</span>)</div>
   <div id="kleinMatrix" class="klein"></div>
 
 <script>
 async function loadState() {
   const d = await (await fetch('/api/state')).json();
   document.getElementById('actCount').innerText = d.total_acts;
+  document.getElementById('qCount').innerText = d.quorum_acts;
+  document.getElementById('eCount').innerText = d.euler_acts;
   if (d.last_gaudi) {
     const g = d.last_gaudi;
     document.getElementById('voteRes').innerText = `Такт M504 #${g.macro_tick} (N168_${['A','B','C'][g.sector_168]}) | Фазы 24:21 = ${g.phase_24}:${g.phase_21} | Инвариант !i: ${g.invariant_hex}`;
+  }
+  if (d.last_euler) {
+    const e = d.last_euler;
+    document.getElementById('eulerRes').innerText = `Последний такт Euler-OS #${e.macro_tick} | Модули: ${e.active_modules} | Инвариант: ${e.invariant_hex} → Узел #${e.klein_node_id}`;
   }
   const grid = document.getElementById('kleinMatrix');
   grid.innerHTML = '';
@@ -65,6 +79,12 @@ async function sendVote() {
   const r = await (await fetch('/api/vote', { method: 'POST', body: JSON.stringify(payload) })).json();
   const g = r.gaudi;
   voteRes.innerText = `Такт #${r.tick} | Вес: ${r.weight}% (${r.decision}) | Фазы 24:21=${g.phase_24}:${g.phase_21} | Инвариант: ${g.invariant_hex} | Узел #${r.klein_id}`;
+  loadState();
+}
+async function syncEuler() {
+  const r = await (await fetch('/api/euler', { method: 'POST', body: '{}' })).json();
+  const e = r.euler;
+  eulerRes.innerText = `Синхронизирован такт #${e.macro_tick} | Модули: ${e.active_modules} | Инвариант: ${e.invariant_hex} → Узел Клейна #${e.klein_node_id}`;
   loadState();
 }
 async function calcFib() {

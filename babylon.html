@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Babylon !i GAUDI — Standalone Fractal Governance</title>
+<style>
+  body { background: #0d1117; color: #c9d1d9; font-family: -apple-system, BlinkMacSystemFont, monospace; margin: 20px; max-width: 1100px; }
+  h1, h2 { color: #f0f6fc; border-bottom: 1px solid #30363d; padding-bottom: 6px; }
+  .sub { color: #8b949e; margin-bottom: 18px; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+  .card { background: #161b22; border: 1px solid #30363d; border-radius: 6px; padding: 12px; }
+  select, input, button { background: #21262d; color: #f0f6fc; border: 1px solid #30363d; padding: 8px; border-radius: 4px; width: 100%; box-sizing: border-box; margin-top: 6px; font-family: inherit; }
+  button { background: #238636; border-color: #2ea043; font-weight: bold; cursor: pointer; margin-top: 10px; }
+  button.euler { background: #1f6feb; border-color: #388bfd; }
+  button.reset { background: #da3633; border-color: #f85149; width: auto; padding: 4px 10px; font-size: 12px; margin-left: 12px; }
+  .klein { display: grid; grid-template-columns: repeat(25, 1fr); gap: 3px; margin-top: 12px; }
+  .cell { aspect-ratio: 1; background: #21262d; font-size: 9px; display: flex; align-items: center; justify-content: center; border-radius: 2px; }
+  .twist { border: 1px solid #8957e5; }
+  .active { background: #2ea043; color: #fff; font-weight: bold; }
+  .log { background: #161b22; padding: 10px; border-left: 3px solid #8957e5; margin-top: 10px; font-size: 13px; word-break: break-all; }
+  .log.euler-log { border-left-color: #388bfd; }
+</style>
+</head>
+<body>
+  <h1>Babylon !i GAUDI — Фрактальный контур управления</h1>
+  <div class="sub">M₅₀₄ = 504 → 3 × 168 (PSL(2,7)) → (24 ⊗ 21) • Кворум 33+33+33+1 • Client-Side 64-bit GAUDI Core</div>
+
+  <h2>1. Кворум триады и процессор GAUDI (!i)</h2>
+  <div class="grid">
+    <div class="card"><b>Owner A (33% • 166t)</b><select id="oa"><option value="FOR">ЗА (+33%)</option><option value="AGAINST">ПРОТИВ</option><option value="ABSTAIN">ВОЗДЕРЖАЛСЯ</option></select></div>
+    <div class="card"><b>Owner B (33% • 166t)</b><select id="ob"><option value="FOR">ЗА (+33%)</option><option value="AGAINST" selected>ПРОТИВ</option><option value="ABSTAIN">ВОЗДЕРЖАЛСЯ</option></select></div>
+    <div class="card"><b>Owner C (33% • 166t)</b><select id="oc"><option value="FOR">ЗА (+33%)</option><option value="AGAINST">ПРОТИВ</option><option value="ABSTAIN" selected>ВОЗДЕРЖАЛСЯ</option></select></div>
+    <div class="card"><b>Plan B (1% • 6t)</b><select id="pb"><option value="FOR">ЗА (+1% Арбитраж)</option><option value="AGAINST">ПРОТИВ</option><option value="ESCALATE_504">ЭСКАЛАЦИЯ В 504</option></select></div>
+  </div>
+  <button onclick="sendVote()">Выполнить такт GAUDI (!i) и записать в Клейн</button>
+  <div id="voteRes" class="log">Ожидание такта процессора GAUDI...</div>
+
+  <h2>2. Мост операционного ядра Euler-Kernel-OS</h2>
+  <div class="card">
+    <button class="euler" onclick="syncEuler()">Синхронизировать такт Euler-Kernel-OS → GAUDI → Клейн</button>
+    <div id="eulerRes" class="log euler-log">Ожидание синхронизации модулей ['apps', 'core', 'gaudi', 'models', 'verification']...</div>
+  </div>
+
+  <h2>3. Дивиденды Фибоначчи (F₈ = 21)</h2>
+  <div class="card">
+    <input type="number" id="profit" value="2700050">
+    <button onclick="calcFib()">Рассчитать распределение (13 → 8 → 5 → 3 → 2)</button>
+    <div id="fibRes" class="log">Готов к расчёту...</div>
+  </div>
+
+  <h2>4. Бутылка Клейна 5×5×5 (125 узлов • z=1,3 Мёбиус)</h2>
+  <div>Актов в реестре: <b id="actCount">0</b> (Кворум: <span id="qCount">0</span> | Euler-OS: <span id="eCount">0</span>)
+    <button class="reset" onclick="resetState()">Сбросить цикл</button>
+  </div>
+  <div id="kleinMatrix" class="klein"></div>
+<script>
+const STORAGE_KEY = 'babylon_gaudi_standalone_v1';
+const MASK64 = (1n << 64n) - 1n;
+const OMEGA_FLAG = 1n << 63n;
+
+function initNodes() {
+  const nodes = [];
+  for (let x = 0; x < 5; x++)
+    for (let y = 0; y < 5; y++)
+      for (let z = 0; z < 5; z++)
+        nodes.push({ id: nodes.length + 1, x, y, z, twist: (z === 1 || z === 3) ? 1 : 0, count: 0, hash: '' });
+  return nodes;
+}
+
+let state = JSON.parse(localStorage.getItem(STORAGE_KEY)) || { qActs: 0, eActs: 0, nodes: initNodes(), lastG: null, lastE: null };
+
+function gaudiOpI(rdi, rsi) {
+  const a = BigInt(rdi) & MASK64, b = BigInt(rsi) & MASK64;
+  return ((a + b) & MASK64) === 0n ? 0n : (a ^ b);
+}
+
+function stepM504(tick, weight, twist) {
+  const t = ((tick - 1) % 504) + 1;
+  const z7 = t % 7, omega = Math.floor(t / 7), k21 = t % 21, k24 = t % 24, sec = Math.floor((t - 1) / 168);
+  let fp = 0n, fc = 1n;
+  for (let i = 0; i < omega; i++) { const nx = (fp + fc) & MASK64; fp = fc; fc = nx; }
+  const op = gaudiOpI(weight, twist ? -1n : 0n);
+  const inv = (z7 === 0 ? (OMEGA_FLAG | op) : op) & MASK64;
+  return { tick: t, sec, z7, k21, k24, omega, fc: fc.toString(), hex: '0x' + inv.toString(16).padStart(16, '0') };
+}
+
+function saveAndRender() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  document.getElementById('actCount').innerText = state.qActs + state.eActs;
+  document.getElementById('qCount').innerText = state.qActs;
+  document.getElementById('eCount').innerText = state.eActs;
+  if (state.lastG) {
+    const g = state.lastG;
+    document.getElementById('voteRes').innerText = `Такт M504 #${g.tick} (N168_${['A','B','C'][g.sec]}) | Z₇=${g.z7} (Ω=${g.omega}) | Фазы 24:21=${g.k24}:${g.k21} | Инвариант !i: ${g.hex}`;
+  }
+  if (state.lastE) {
+    const e = state.lastE;
+    document.getElementById('eulerRes').innerText = `Синхронизирован такт Euler-OS #${e.tick} | Инвариант !i: ${e.hex} → Узел Клейна #${e.kid}`;
+  }
+  const grid = document.getElementById('kleinMatrix');
+  grid.innerHTML = '';
+  state.nodes.forEach(n => {
+    const c = document.createElement('div');
+    c.className = 'cell' + (n.twist ? ' twist' : '') + (n.count > 0 ? ' active' : '');
+    c.title = `(${n.x},${n.y},${n.z}) Актов: ${n.count} Hash: ${n.hash || '-'}`;
+    c.innerText = n.count || '';
+    grid.appendChild(c);
+  });
+}
+
+function sendVote() {
+  const w = (oa.value === 'FOR' ? 33 : 0) + (ob.value === 'FOR' ? 33 : 0) + (oc.value === 'FOR' ? 33 : 0) + (pb.value === 'FOR' ? 1 : 0);
+  const dec = w >= 67 ? 'ACCEPTED (≥67%)' : (pb.value === 'ESCALATE_504' ? 'ESCALATED TO 504' : 'REJECTED (<67%)');
+  state.qActs++;
+  const tick = ((state.qActs - 1) % 504) + 1, kid = ((tick - 1) % 125) + 1;
+  const node = state.nodes[kid - 1];
+  const g = stepM504(tick, w, node.twist);
+  node.count++; node.hash = g.hex.slice(2, 14);
+  state.lastG = g;
+  saveAndRender();
+  document.getElementById('voteRes').innerText += ` | Вес: ${w}% (${dec})`;
+}
+
+function syncEuler() {
+  state.eActs++;
+  const tick = ((state.eActs - 1) % 504) + 1, kid = ((tick - 1) % 125) + 1;
+  const node = state.nodes[kid - 1];
+  const g = stepM504(tick, 100, node.twist);
+  node.count++; node.hash = 'EULER_' + g.hex.slice(2, 10);
+  state.lastE = { tick, hex: g.hex, kid };
+  saveAndRender();
+}
+
+function calcFib() {
+  const p = parseFloat(profit.value) || 0, u = p / 21.0;
+  fibRes.innerText = `База ${p}: 13 → ${(u*13).toFixed(2)} | 8 → ${(u*8).toFixed(2)} | 5 → ${(u*5).toFixed(2)} | 3 → ${(u*3).toFixed(2)} | 2 → ${(u*2).toFixed(2)}`;
+}
+
+function resetState() {
+  localStorage.removeItem(STORAGE_KEY);
+  state = { qActs: 0, eActs: 0, nodes: initNodes(), lastG: null, lastE: null };
+  voteRes.innerText = 'Реестр сброшен. Ожидание такта...';
+  eulerRes.innerText = 'Ожидание синхронизации...';
+  saveAndRender();
+}
+
+saveAndRender();
+</script>
+</body>
+</html>

@@ -3,7 +3,7 @@
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25023805.svg)](https://doi.org/10.5281/zenodo.25023805)
 
 > *«Вселенная не играет в кости. Не её масштаб.»*  
-> *Посвящается памяти моего деда, — механика с абсолютным слухом, который был моим педантичным романтиком, архивом смысла.*
+> *To the memory of my grandpa — a mechanic with absolute pitch, my pedantic romantic, an archive of meaning.*
 
 Фрактальный контур управления, распределения ресурсов и реестра решений, работающий на вычислительном ядре **GAUDI** (`ma555ter/Da-Vinchi-Gaudi`).
 
